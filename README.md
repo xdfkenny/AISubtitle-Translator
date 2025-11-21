@@ -24,7 +24,7 @@ This tool automates the translation of SRT subtitle files using Google Translate
 
 2.  **Install Playwright Browsers**:
     ```bash
-    playwright install
+    python -m playwright install
     ```
 
 ## How to Run
