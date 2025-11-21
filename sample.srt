@@ -1,0 +1,14 @@
+1
+00:00:01,000 --> 00:00:04,000
+Hello world.
+This is a test subtitle.
+
+2
+00:00:05,000 --> 00:00:09,000
+We are testing the translation agent.
+It should handle multiple lines.
+
+3
+00:00:10,000 --> 00:00:15,000
+And it should preserve the structure.
+Good luck!

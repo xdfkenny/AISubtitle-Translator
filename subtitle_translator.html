@@ -181,6 +181,11 @@
 
     <div class="output-section" id="outputSection" style="display: none;">
         <div class="copy-hint">
+            <span>Console Output:</span>
+        </div>
+        <div id="consoleOutput" style="background-color: #000; color: #0f0; padding: 1rem; border-radius: 6px; font-family: monospace; height: 200px; overflow-y: auto; margin-bottom: 1rem;"></div>
+        
+        <div class="copy-hint">
             <span>Translated SRT Output:</span>
         </div>
         <pre id="srtOutput"></pre>
@@ -188,51 +193,69 @@
 </div>
 
 <script>
-    document.getElementById('translateBtn').addEventListener('click', function() {
+    document.getElementById('translateBtn').addEventListener('click', async function() {
         const srtInput = document.getElementById('srtInput').value;
-        const targetLang = document.getElementById('targetLanguage').options[document.getElementById('targetLanguage').selectedIndex].text;
+        const targetLang = document.getElementById('targetLanguage').value; // Currently hardcoded to ES in backend
         
         if (!srtInput.trim()) {
             alert("Please enter some SRT content.");
             return;
         }
 
-        // Simple SRT Parser and Reconstructor
-        // Regex to match SRT blocks: Index, Timestamp, Text
-        // This is a basic parser and might need robustness for complex SRTs, but works for standard formats.
-        // It splits by double newlines which usually separate blocks.
-        const blocks = srtInput.trim().split(/\n\s*\n/);
-        
-        let translatedSrt = "";
-
-        blocks.forEach((block, index) => {
-            const lines = block.split('\n');
-            if (lines.length >= 3) {
-                // Line 0: Index
-                // Line 1: Timestamp
-                // Line 2+: Text
-                
-                const indexLine = lines[0];
-                const timeLine = lines[1];
-                const textLines = lines.slice(2);
-                
-                // Mock Translation: Append [Translated to Lang]
-                const translatedTextLines = textLines.map(line => {
-                    return `${line} [Translated to ${targetLang}]`;
-                });
-
-                translatedSrt += `${indexLine}\n${timeLine}\n${translatedTextLines.join('\n')}\n\n`;
-            } else {
-                // If block is malformed, just append it as is or handle error
-                translatedSrt += block + "\n\n";
-            }
-        });
-
         const outputSection = document.getElementById('outputSection');
-        const outputPre = document.getElementById('srtOutput');
+        const consoleOutput = document.getElementById('consoleOutput');
+        const srtOutput = document.getElementById('srtOutput');
         
         outputSection.style.display = 'block';
-        outputPre.textContent = translatedSrt.trim();
+        consoleOutput.innerHTML = ""; // Clear previous console
+        srtOutput.textContent = "";
+        
+        try {
+            const response = await fetch('http://localhost:5000/translate', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ content: srtInput })
+            });
+
+            const reader = response.body.getReader();
+            const decoder = new TextDecoder();
+            
+            while (true) {
+                const { value, done } = await reader.read();
+                if (done) break;
+                
+                const chunk = decoder.decode(value, {stream: true});
+                const lines = chunk.split('\n\n');
+                
+                lines.forEach(line => {
+                    if (line.startsWith('data: ')) {
+                        try {
+                            const rawData = line.substring(6);
+                            const data = JSON.parse(rawData);
+                            
+                            if (data.startsWith('[RESULT]')) {
+                                srtOutput.textContent = data.substring(8);
+                            } else {
+                                const p = document.createElement('div');
+                                p.textContent = data;
+                                consoleOutput.appendChild(p);
+                                consoleOutput.scrollTop = consoleOutput.scrollHeight;
+                            }
+                        } catch (e) {
+                            console.error("Error parsing SSE data:", e);
+                        }
+                    }
+                });
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            const p = document.createElement('div');
+            p.style.color = 'red';
+            p.textContent = '[Error] Failed to connect to translation server. Make sure server.py is running.';
+            consoleOutput.appendChild(p);
+        }
     });
 </script>
 
