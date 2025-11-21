@@ -3,20 +3,26 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Subtitle Translator</title>
+    <title>AI Subtitle Translator</title>
     <style>
         :root {
             --primary-color: #2563eb;
             --primary-hover: #1d4ed8;
-            --bg-color: #f8fafc;
-            --card-bg: #ffffff;
-            --text-color: #1e293b;
-            --border-color: #e2e8f0;
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-color: #e2e8f0;
+            --border-color: #334155;
+            --console-bg: #0a0f1e;
+            --success-color: #10b981;
+        }
+
+        * {
+            box-sizing: border-box;
         }
 
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            background-color: var(--bg-color);
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
             color: var(--text-color);
             margin: 0;
             padding: 2rem;
@@ -28,19 +34,11 @@
         .container {
             background-color: var(--card-bg);
             padding: 2rem;
-            border-radius: 12px;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            border-radius: 16px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3), 0 10px 10px -5px rgba(0, 0, 0, 0.2);
             width: 100%;
-            max-width: 800px;
-        }
-
-        h1 {
-            margin-top: 0;
-            color: var(--text-color);
-            font-size: 1.5rem;
-            margin-bottom: 1.5rem;
-            border-bottom: 2px solid var(--border-color);
-            padding-bottom: 0.5rem;
+            max-width: 1200px;
+            border: 1px solid var(--border-color);
         }
 
         .nav-header {
@@ -57,17 +55,35 @@
             font-weight: 600;
             padding: 0.5rem 1rem;
             border-radius: 6px;
-            transition: background-color 0.2s, color 0.2s;
+            transition: all 0.2s;
         }
 
         .nav-link:hover {
-            background-color: #f1f5f9;
+            background-color: rgba(37, 99, 235, 0.1);
             color: var(--primary-color);
         }
 
         .nav-link.active {
             background-color: var(--primary-color);
             color: white;
+        }
+
+        h1 {
+            margin-top: 0;
+            color: var(--text-color);
+            font-size: 2rem;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(135deg, #60a5fa 0%, #a78bfa 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
         }
 
         .form-group {
@@ -79,73 +95,163 @@
             font-weight: 600;
             margin-bottom: 0.5rem;
             font-size: 0.9rem;
+            color: #94a3b8;
         }
 
-        textarea, input, select {
+        textarea, select {
             width: 100%;
             padding: 0.75rem;
             border: 1px solid var(--border-color);
-            border-radius: 6px;
+            border-radius: 8px;
             font-family: inherit;
             font-size: 1rem;
-            box-sizing: border-box;
-            transition: border-color 0.2s;
+            background-color: var(--console-bg);
+            color: var(--text-color);
+            transition: all 0.2s;
         }
 
-        textarea:focus, input:focus, select:focus {
+        textarea:focus, select:focus {
             outline: none;
             border-color: var(--primary-color);
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
         }
 
         textarea {
-            min-height: 200px;
+            min-height: 300px;
             resize: vertical;
-            font-family: monospace;
+            font-family: 'Menlo', 'Monaco', 'Courier New', monospace;
+            font-size: 0.9rem;
+        }
+
+        .controls-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
         }
 
         button {
-            background-color: var(--primary-color);
+            background: linear-gradient(135deg, var(--primary-color) 0%, #7c3aed 100%);
             color: white;
             border: none;
-            padding: 0.75rem 1.5rem;
-            border-radius: 6px;
+            padding: 1rem 2rem;
+            border-radius: 8px;
             font-size: 1rem;
             font-weight: 600;
             cursor: pointer;
             width: 100%;
-            transition: background-color 0.2s;
+            transition: all 0.3s;
+            box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.3);
         }
 
         button:hover {
-            background-color: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(37, 99, 235, 0.4);
         }
 
-        .output-section {
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .console-section {
             margin-top: 2rem;
             border-top: 1px solid var(--border-color);
-            padding-top: 1rem;
+            padding-top: 1.5rem;
         }
 
-        pre {
-            background-color: #1e293b;
-            color: #e2e8f0;
-            padding: 1rem;
-            border-radius: 6px;
-            overflow-x: auto;
-            font-family: 'Menlo', 'Monaco', 'Courier New', monospace;
-            font-size: 0.9rem;
-            white-space: pre-wrap;
-            word-wrap: break-word;
-        }
-        
-        .copy-hint {
-            font-size: 0.8rem;
-            color: #64748b;
-            margin-bottom: 0.5rem;
+        .console-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
+            margin-bottom: 0.75rem;
+        }
+
+        .console-title {
+            font-weight: 600;
+            color: #94a3b8;
+            font-size: 0.9rem;
+        }
+
+        .console-output {
+            background-color: var(--console-bg);
+            color: #10b981;
+            padding: 1rem;
+            border-radius: 8px;
+            min-height: 150px;
+            max-height: 300px;
+            overflow-y: auto;
+            font-family: 'Menlo', 'Monaco', 'Courier New', monospace;
+            font-size: 0.85rem;
+            line-height: 1.6;
+            border: 1px solid var(--border-color);
+        }
+
+        .console-line {
+            margin-bottom: 0.25rem;
+            opacity: 0;
+            animation: fadeIn 0.3s forwards;
+        }
+
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+            }
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            background-color: rgba(16, 185, 129, 0.2);
+            color: var(--success-color);
+        }
+
+        .output-textarea {
+            background-color: var(--console-bg);
+            border: 1px solid var(--border-color);
+        }
+
+        /* Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--console-bg);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: var(--success-color);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-right: 0.5rem;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
         }
     </style>
 </head>
@@ -156,105 +262,159 @@
         <a href="subtitle_converter.html" class="nav-link">Converter</a>
         <a href="subtitle_translator.html" class="nav-link active">Translator</a>
     </nav>
+    
+    <h1>🌐 AI Subtitle Translator</h1>
 
-    <h1>Subtitle Translator</h1>
-
-    <div class="form-group">
-        <label for="srtInput">Source Subtitle Text (SRT)</label>
-        <textarea id="srtInput" placeholder="Paste your SRT content here..."></textarea>
+    <div class="form-grid">
+        <div>
+            <div class="form-group">
+                <label for="sourceText">Source Subtitle Text (SRT)</label>
+                <textarea id="sourceText" placeholder="Paste your SRT subtitle content here..."></textarea>
+            </div>
+        </div>
+        
+        <div>
+            <div class="form-group">
+                <label for="translatedText">Translated Subtitle (SRT)</label>
+                <textarea id="translatedText" class="output-textarea" readonly placeholder="Translation will appear here..."></textarea>
+            </div>
+        </div>
     </div>
 
-    <div class="form-group">
-        <label for="targetLanguage">Target Language</label>
-        <select id="targetLanguage">
-            <option value="es">Spanish (Español)</option>
-            <option value="fr">French (Français)</option>
-            <option value="de">German (Deutsch)</option>
-            <option value="it">Italian (Italiano)</option>
-            <option value="pt">Portuguese (Português)</option>
-            <option value="zh">Chinese (中文)</option>
-            <option value="ja">Japanese (日本語)</option>
-        </select>
+    <div class="controls-row">
+        <div class="form-group">
+            <label for="targetLanguage">Target Language</label>
+            <select id="targetLanguage">
+                <option value="es">Spanish (es)</option>
+                <option value="zh-CN">Chinese (zh-CN)</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="translationMode">Translation Mode</label>
+            <select id="translationMode">
+                <option value="google">Google Translate</option>
+                <option value="ai">AI (GLM-4.6)</option>
+            </select>
+        </div>
     </div>
 
     <button id="translateBtn">Translate Subtitles</button>
 
-    <div class="output-section" id="outputSection" style="display: none;">
-        <div class="copy-hint">
-            <span>Console Output:</span>
+    <div class="console-section">
+        <div class="console-header">
+            <span class="console-title">Console Output</span>
+            <span class="status-badge" id="statusBadge" style="display: none;">Ready</span>
         </div>
-        <div id="consoleOutput" style="background-color: #000; color: #0f0; padding: 1rem; border-radius: 6px; font-family: monospace; height: 200px; overflow-y: auto; margin-bottom: 1rem;"></div>
-        
-        <div class="copy-hint">
-            <span>Translated SRT Output:</span>
+        <div class="console-output" id="consoleOutput">
+            <div class="console-line">Ready to translate...</div>
         </div>
-        <pre id="srtOutput"></pre>
     </div>
 </div>
 
 <script>
-    document.getElementById('translateBtn').addEventListener('click', async function() {
-        const srtInput = document.getElementById('srtInput').value;
-        const targetLang = document.getElementById('targetLanguage').value; // Currently hardcoded to ES in backend
-        
-        if (!srtInput.trim()) {
-            alert("Please enter some SRT content.");
+    const translateBtn = document.getElementById('translateBtn');
+    const sourceText = document.getElementById('sourceText');
+    const translatedText = document.getElementById('translatedText');
+    const targetLanguage = document.getElementById('targetLanguage');
+    const translationMode = document.getElementById('translationMode');
+    const consoleOutput = document.getElementById('consoleOutput');
+    const statusBadge = document.getElementById('statusBadge');
+
+    function addConsoleMessage(message, isSpinner = false) {
+        const line = document.createElement('div');
+        line.className = 'console-line';
+        if (isSpinner) {
+            line.innerHTML = `<span class="spinner"></span>${message}`;
+        } else {
+            line.textContent = message;
+        }
+        consoleOutput.appendChild(line);
+        consoleOutput.scrollTop = consoleOutput.scrollHeight;
+    }
+
+    function clearConsole() {
+        consoleOutput.innerHTML = '';
+    }
+
+    translateBtn.addEventListener('click', async function() {
+        const content = sourceText.value.trim();
+        if (!content) {
+            addConsoleMessage('❌ Error: Please paste SRT content first.');
             return;
         }
 
-        const outputSection = document.getElementById('outputSection');
-        const consoleOutput = document.getElementById('consoleOutput');
-        const srtOutput = document.getElementById('srtOutput');
-        
-        outputSection.style.display = 'block';
-        consoleOutput.innerHTML = ""; // Clear previous console
-        srtOutput.textContent = "";
-        
+        // Disable button and clear previous results
+        translateBtn.disabled = true;
+        translateBtn.textContent = 'Translating...';
+        translatedText.value = '';
+        clearConsole();
+        statusBadge.style.display = 'inline-block';
+        statusBadge.textContent = 'Processing';
+        statusBadge.style.backgroundColor = 'rgba(59, 130, 246, 0.2)';
+        statusBadge.style.color = '#3b82f6';
+
+        addConsoleMessage('🚀 Starting translation process...', true);
+
         try {
-            const response = await fetch('http://localhost:5000/translate', {
+            const response = await fetch('http://127.0.0.1:5000/translate', {
                 method: 'POST',
                 headers: {
-                    'Content-Type': 'application/json'
+                    'Content-Type': 'application/json',
                 },
-                body: JSON.stringify({ content: srtInput })
+                body: JSON.stringify({
+                    content: content,
+                    target_language: targetLanguage.value,
+                    mode: translationMode.value
+                })
             });
+
+            if (!response.ok) {
+                throw new Error(`Server error: ${response.status}`);
+            }
 
             const reader = response.body.getReader();
             const decoder = new TextDecoder();
-            
+            let buffer = '';
+
             while (true) {
-                const { value, done } = await reader.read();
+                const { done, value } = await reader.read();
                 if (done) break;
-                
-                const chunk = decoder.decode(value, {stream: true});
-                const lines = chunk.split('\n\n');
-                
-                lines.forEach(line => {
+
+                buffer += decoder.decode(value, { stream: true });
+                const lines = buffer.split('\n');
+                buffer = lines.pop(); // Keep incomplete line in buffer
+
+                for (const line of lines) {
                     if (line.startsWith('data: ')) {
+                        const data = line.slice(6);
                         try {
-                            const rawData = line.substring(6);
-                            const data = JSON.parse(rawData);
+                            const message = JSON.parse(data);
                             
-                            if (data.startsWith('[RESULT]')) {
-                                srtOutput.textContent = data.substring(8);
-                            } else {
-                                const p = document.createElement('div');
-                                p.textContent = data;
-                                consoleOutput.appendChild(p);
-                                consoleOutput.scrollTop = consoleOutput.scrollHeight;
+                            if (message.startsWith('[Console]')) {
+                                const consoleMsg = message.substring(10);
+                                addConsoleMessage(consoleMsg);
+                            } else if (message.startsWith('[RESULT]')) {
+                                const result = message.substring(8);
+                                translatedText.value = result;
+                                addConsoleMessage('✅ Translation complete!');
+                                statusBadge.textContent = 'Complete';
+                                statusBadge.style.backgroundColor = 'rgba(16, 185, 129, 0.2)';
+                                statusBadge.style.color = '#10b981';
                             }
                         } catch (e) {
-                            console.error("Error parsing SSE data:", e);
+                            console.error('Failed to parse message:', e);
                         }
                     }
-                });
+                }
             }
         } catch (error) {
-            console.error('Error:', error);
-            const p = document.createElement('div');
-            p.style.color = 'red';
-            p.textContent = '[Error] Failed to connect to translation server. Make sure server.py is running.';
-            consoleOutput.appendChild(p);
+            addConsoleMessage(`❌ Error: ${error.message}`);
+            statusBadge.textContent = 'Error';
+            statusBadge.style.backgroundColor = 'rgba(239, 68, 68, 0.2)';
+            statusBadge.style.color = '#ef4444';
+        } finally {
+            translateBtn.disabled = false;
+            translateBtn.textContent = 'Translate Subtitles';
         }
     });
 </script>
