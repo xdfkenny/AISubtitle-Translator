@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Subtitle Translator</title>
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --primary-hover: #1d4ed8;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-color: #1e293b;
+            --border-color: #e2e8f0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 2rem;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            background-color: var(--card-bg);
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            width: 100%;
+            max-width: 800px;
+        }
+
+        h1 {
+            margin-top: 0;
+            color: var(--text-color);
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 0.5rem;
+        }
+
+        .nav-header {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 1rem;
+        }
+
+        .nav-link {
+            text-decoration: none;
+            color: var(--text-color);
+            font-weight: 600;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            transition: background-color 0.2s, color 0.2s;
+        }
+
+        .nav-link:hover {
+            background-color: #f1f5f9;
+            color: var(--primary-color);
+        }
+
+        .nav-link.active {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        textarea, input, select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 1rem;
+            box-sizing: border-box;
+            transition: border-color 0.2s;
+        }
+
+        textarea:focus, input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        textarea {
+            min-height: 200px;
+            resize: vertical;
+            font-family: monospace;
+        }
+
+        button {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: background-color 0.2s;
+        }
+
+        button:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .output-section {
+            margin-top: 2rem;
+            border-top: 1px solid var(--border-color);
+            padding-top: 1rem;
+        }
+
+        pre {
+            background-color: #1e293b;
+            color: #e2e8f0;
+            padding: 1rem;
+            border-radius: 6px;
+            overflow-x: auto;
+            font-family: 'Menlo', 'Monaco', 'Courier New', monospace;
+            font-size: 0.9rem;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        
+        .copy-hint {
+            font-size: 0.8rem;
+            color: #64748b;
+            margin-bottom: 0.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <nav class="nav-header">
+        <a href="subtitle_converter.html" class="nav-link">Converter</a>
+        <a href="subtitle_translator.html" class="nav-link active">Translator</a>
+    </nav>
+
+    <h1>Subtitle Translator</h1>
+
+    <div class="form-group">
+        <label for="srtInput">Source Subtitle Text (SRT)</label>
+        <textarea id="srtInput" placeholder="Paste your SRT content here..."></textarea>
+    </div>
+
+    <div class="form-group">
+        <label for="targetLanguage">Target Language</label>
+        <select id="targetLanguage">
+            <option value="es">Spanish (Español)</option>
+            <option value="fr">French (Français)</option>
+            <option value="de">German (Deutsch)</option>
+            <option value="it">Italian (Italiano)</option>
+            <option value="pt">Portuguese (Português)</option>
+            <option value="zh">Chinese (中文)</option>
+            <option value="ja">Japanese (日本語)</option>
+        </select>
+    </div>
+
+    <button id="translateBtn">Translate Subtitles</button>
+
+    <div class="output-section" id="outputSection" style="display: none;">
+        <div class="copy-hint">
+            <span>Translated SRT Output:</span>
+        </div>
+        <pre id="srtOutput"></pre>
+    </div>
+</div>
+
+<script>
+    document.getElementById('translateBtn').addEventListener('click', function() {
+        const srtInput = document.getElementById('srtInput').value;
+        const targetLang = document.getElementById('targetLanguage').options[document.getElementById('targetLanguage').selectedIndex].text;
+        
+        if (!srtInput.trim()) {
+            alert("Please enter some SRT content.");
+            return;
+        }
+
+        // Simple SRT Parser and Reconstructor
+        // Regex to match SRT blocks: Index, Timestamp, Text
+        // This is a basic parser and might need robustness for complex SRTs, but works for standard formats.
+        // It splits by double newlines which usually separate blocks.
+        const blocks = srtInput.trim().split(/\n\s*\n/);
+        
+        let translatedSrt = "";
+
+        blocks.forEach((block, index) => {
+            const lines = block.split('\n');
+            if (lines.length >= 3) {
+                // Line 0: Index
+                // Line 1: Timestamp
+                // Line 2+: Text
+                
+                const indexLine = lines[0];
+                const timeLine = lines[1];
+                const textLines = lines.slice(2);
+                
+                // Mock Translation: Append [Translated to Lang]
+                const translatedTextLines = textLines.map(line => {
+                    return `${line} [Translated to ${targetLang}]`;
+                });
+
+                translatedSrt += `${indexLine}\n${timeLine}\n${translatedTextLines.join('\n')}\n\n`;
+            } else {
+                // If block is malformed, just append it as is or handle error
+                translatedSrt += block + "\n\n";
+            }
+        });
+
+        const outputSection = document.getElementById('outputSection');
+        const outputPre = document.getElementById('srtOutput');
+        
+        outputSection.style.display = 'block';
+        outputPre.textContent = translatedSrt.trim();
+    });
+</script>
+
+</body>
+</html>
